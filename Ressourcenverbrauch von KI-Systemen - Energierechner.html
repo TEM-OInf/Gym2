@@ -91,26 +91,12 @@ input[type=number]{width:100%;font:inherit;font-size:12.5px;padding:2px 5px;bord
     </div>
 
     <div class="ctl">
-      <div class="ctl-head"><b><label for="cnt">2. Anfragen</label></b><output id="cntOut" for="cnt"></output></div>
+      <div class="ctl-head"><b><label for="cnt">2. Anfragen pro Tag</label></b><output id="cntOut" for="cnt"></output></div>
       <input type="range" id="cnt" min="0" max="12" step="1" value="4">
     </div>
 
     <div class="ctl">
-      <div class="ctl-head"><b id="whoL">3. Für wen?</b></div>
-      <div class="seg" role="radiogroup" aria-labelledby="whoL" id="whoSeg"></div>
-    </div>
-
-    <div class="ctl">
-      <div class="ctl-head"><b id="perL">4. Zeitraum</b></div>
-      <div class="seg" role="radiogroup" aria-labelledby="perL">
-        <label><input type="radio" name="per" value="tag"><span>Tag</span></label>
-        <label><input type="radio" name="per" value="woche"><span>Woche</span></label>
-        <label><input type="radio" name="per" value="jahr" checked><span>Jahr</span></label>
-      </div>
-    </div>
-
-    <div class="ctl">
-      <div class="ctl-head"><b id="setL">Annahme KI-Verbrauch</b></div>
+      <div class="ctl-head"><b id="setL">3. Annahme KI-Verbrauch</b></div>
       <div class="seg" role="radiogroup" aria-labelledby="setL">
         <label><input type="radio" name="set" value="cons" checked><span>vorsichtig hoch</span></label>
         <label><input type="radio" name="set" value="meas"><span>typisch (Messungen 2025)</span></label>
@@ -145,9 +131,8 @@ input[type=number]{width:100%;font:inherit;font-size:12.5px;padding:2px 5px;bord
       <div id="xCmp"></div>
     </div>
     <div>
-      <h2>Gruppengrössen (Personen)</h2>
-      <div id="xGrp"></div>
-      <div class="btns" style="margin-top:8px"><button class="b" id="btnReset">Alle Werte zurücksetzen</button></div>
+      <h2>Zurücksetzen</h2>
+      <div class="btns"><button class="b" id="btnReset">Alle Werte zurücksetzen</button></div>
       <p class="note">Änderungen gelten nur, solange die Seite offen ist.</p>
     </div>
   </div>
@@ -179,24 +164,16 @@ input[type=number]{width:100%;font:inherit;font-size:12.5px;padding:2px 5px;bord
     {k:'video',  tick:'Video',   name:'Videos erzeugen', desc:'Jede Anfrage erzeugt einen kurzen Videoclip (ca. 5 Sekunden).'}
   ];
   const PER = [1/7, 0.5, 1, 2, 3, 4, 5, 6, 8, 10, 12, 15, 20];
-  const DAYS = {tag:1, woche:7, jahr:365};
-  const PERTXT = {tag:'an einem Tag', woche:'in einer Woche', jahr:'in einem Jahr'};
 
   const DEFAULTS = {
     ai: {
       cons: {text:1,   long:5,   reason:10, agent:30, image:5,   video:1000},
       meas: {text:0.3, long:2.5, reason:3,  agent:15, image:1.2, video:950}
     },
-    cmp: {phone:20, ebike:10, light:288, concert:500, train:80, flight:350, cup:2200, water:1},
-    groups: {me:1, klasse:24, kollegium:50, schule:550}
+    cmp: {phone:20, ebike:10, light:288, concert:500, train:80, flight:350, cup:2200, water:1}
   };
   let S = JSON.parse(JSON.stringify(DEFAULTS));
 
-  const GROUPS = [
-    {k:'me', name:'Ich'}, {k:'klasse', name:'Klasse'},
-    {k:'kollegium', name:'Kollegium'}, {k:'schule', name:'ganze Schule'}
-  ];
-  const WHOTXT = {me:'für mich', klasse:'für eine Klasse', kollegium:'für das Kollegium', schule:'für die ganze Schule'};
 
   const CMPDEF = [
     {k:'phone',   ic:'📱', x:'Handy: Strom pro volle Ladung', u:'Wh',
@@ -247,20 +224,6 @@ input[type=number]{width:100%;font:inherit;font-size:12.5px;padding:2px 5px;bord
     ticks.appendChild(b);
   });
 
-  // Für wen
-  function buildWho(){
-    const cur = q('input[name=who]:checked');
-    const val = cur ? cur.value : 'me';
-    const seg = $('whoSeg'); seg.innerHTML = '';
-    GROUPS.forEach(g=>{
-      const l = document.createElement('label');
-      const extra = g.k === 'me' ? '' : ' (' + S.groups[g.k] + ')';
-      l.innerHTML = '<input type="radio" name="who" value="'+g.k+'"'+(g.k===val?' checked':'')+'><span>'+g.name+extra+'</span>';
-      seg.appendChild(l);
-    });
-    seg.querySelectorAll('input').forEach(i=>i.addEventListener('change', update));
-  }
-
   // Karten
   const cards = $('cards');
   CMPDEF.forEach(c=>{
@@ -274,8 +237,6 @@ input[type=number]{width:100%;font:inherit;font-size:12.5px;padding:2px 5px;bord
     const pi = +$('prof').value;
     const p = PROFILES[pi];
     const n = PER[+$('cnt').value];
-    const who = q('input[name=who]:checked').value;
-    const per = q('input[name=per]:checked').value;
     const set = q('input[name=set]:checked').value;
     const whReq = S.ai[set][p.k];
 
@@ -287,10 +248,10 @@ input[type=number]{width:100%;font:inherit;font-size:12.5px;padding:2px 5px;bord
     $('cntOut').textContent = perLabel(n);
     $('cnt').setAttribute('aria-valuetext', perLabel(n));
 
-    const reqs = n * DAYS[per] * S.groups[who];
+    const reqs = n;
     const wh = reqs * whReq;
     $('total').textContent = fe(wh);
-    $('totalTxt').textContent = PERTXT[per] + ' ' + WHOTXT[who] + ' · ' + nf(reqs) + ' Anfragen à ' + fe(whReq);
+    $('totalTxt').textContent = 'pro Tag für eine Person · ' + (n < 0.2 ? '1 Anfrage pro Woche (Tagesschnitt)' : n === 0.5 ? '1 Anfrage alle 2 Tage (Tagesschnitt)' : nf(reqs) + (reqs === 1 ? ' Anfrage' : ' Anfragen')) + ' à ' + fe(whReq);
 
     CMPDEF.forEach(c=>{
       const v = S.cmp[c.k];
@@ -334,14 +295,6 @@ input[type=number]{width:100%;font:inherit;font-size:12.5px;padding:2px 5px;bord
       r.appendChild(numInput(S.cmp[c.k], v=>S.cmp[c.k]=v, c.x+' in '+c.u));
       xc.appendChild(r);
     });
-    const xg = $('xGrp'); xg.innerHTML = '';
-    GROUPS.filter(g=>g.k!=='me').forEach(g=>{
-      const r = document.createElement('div'); r.className = 'row one';
-      const s = document.createElement('span'); s.textContent = g.name;
-      r.appendChild(s);
-      r.appendChild(numInput(S.groups[g.k], v=>{ S.groups[g.k]=v; buildWho(); }, g.name+', Personen'));
-      xg.appendChild(r);
-    });
   }
 
   function toggle(btn, panel){
@@ -357,14 +310,13 @@ input[type=number]{width:100%;font:inherit;font-size:12.5px;padding:2px 5px;bord
 
   $('btnReset').addEventListener('click', ()=>{
     S = JSON.parse(JSON.stringify(DEFAULTS));
-    buildWho(); buildExpert(); update();
+    buildExpert(); update();
   });
 
   $('prof').addEventListener('input', update);
   $('cnt').addEventListener('input', update);
-  document.querySelectorAll('input[name=per],input[name=set]').forEach(i=>i.addEventListener('change', update));
+  document.querySelectorAll('input[name=set]').forEach(i=>i.addEventListener('change', update));
 
-  buildWho();
   buildExpert();
   update();
 })();
