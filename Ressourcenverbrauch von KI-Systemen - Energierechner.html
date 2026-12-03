@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KI-Energie-Rechner</title>
+<style>
+:root{
+  --bg:#f5f6f8; --panel:#ffffff; --ink:#1d2430; --muted:#5c6675; --line:#dde1e7;
+  --accent:#1f6feb; --on-accent:#ffffff; --soft:#eaf1fd; --num:#0d4fb8;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#13171d; --panel:#1b2129; --ink:#e6e9ee; --muted:#9aa4b2; --line:#2e3642;
+    --accent:#6aaaff; --on-accent:#0b1220; --soft:#1c2a3f; --num:#8fc0ff;
+  }
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);
+  font:13.5px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:1150px;margin:0;padding:10px 14px 14px}
+header{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px;margin-bottom:8px}
+h1{font-size:19px;margin:0}
+header p{margin:0;color:var(--muted)}
+.main{display:grid;grid-template-columns:minmax(290px,370px) 1fr;gap:10px;align-items:start}
+@media (max-width:880px){.main{grid-template-columns:1fr}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.ctl{margin-bottom:10px}
+.ctl:last-child{margin-bottom:0}
+.ctl-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:2px}
+.ctl-head b{font-size:13px}
+.ctl-head output{font-weight:600;color:var(--num)}
+input[type=range]{width:100%;accent-color:var(--accent);margin:2px 0}
+.ticks{display:flex;justify-content:space-between;font-size:11px;color:var(--muted)}
+.ticks button{background:none;border:0;padding:0 1px;color:inherit;font:inherit;cursor:pointer}
+.ticks button.on{color:var(--num);font-weight:700}
+.desc{background:var(--soft);border-radius:8px;padding:6px 9px;margin-top:5px;min-height:62px}
+.desc .t{font-weight:600}
+.desc .w{font-size:12px;color:var(--muted);margin-top:2px}
+.seg{display:flex;flex-wrap:wrap;gap:4px}
+.seg label{position:relative}
+.seg input{position:absolute;opacity:0;width:1px;height:1px}
+.seg span{display:inline-block;padding:3px 10px;border:1px solid var(--line);border-radius:999px;cursor:pointer;font-size:12.5px;background:var(--panel)}
+.seg input:checked + span{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.btns{display:flex;flex-wrap:wrap;gap:6px}
+button.b{font:inherit;font-size:12.5px;padding:4px 10px;border-radius:7px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+button.b[aria-expanded=true]{background:var(--soft);border-color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.seg input:focus-visible + span{outline:2px solid var(--accent);outline-offset:2px}
+.sum{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;margin-bottom:8px}
+.sum .big{font-size:26px;font-weight:700;color:var(--num);line-height:1.1}
+.sum .txt{color:var(--muted);font-size:12.5px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
+.card{border:1px solid var(--line);border-radius:8px;padding:7px 9px}
+.card .ic{font-size:17px;line-height:1}
+.card .n{font-size:21px;font-weight:700;line-height:1.15;margin-top:2px}
+.card .l{font-size:12.5px}
+.card .s{font-size:11px;color:var(--muted);margin-top:2px}
+.note{font-size:11.5px;color:var(--muted);margin:8px 0 0}
+#expert,#basis{margin-top:10px}
+.xgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:10px 18px}
+.xgrid h2{font-size:13.5px;margin:0 0 4px}
+.row{display:grid;grid-template-columns:1fr 74px 74px;gap:4px 6px;align-items:center;font-size:12.5px;margin-bottom:3px}
+.row.one{grid-template-columns:1fr 84px}
+.row .u{font-size:11px;color:var(--muted)}
+.row.head{font-size:11px;color:var(--muted);font-weight:600}
+input[type=number]{width:100%;font:inherit;font-size:12.5px;padding:2px 5px;border:1px solid var(--line);border-radius:5px;background:var(--panel);color:var(--ink)}
+#basis ul{margin:4px 0 0;padding-left:18px;font-size:12.5px}
+#basis li{margin-bottom:3px}
+#basis a{color:var(--num)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>Wie viel Strom braucht meine KI-Nutzung?</h1>
+  <p>Grössenordnungen zum Vergleichen, keine exakten Werte.</p>
+</header>
+
+<div class="main">
+  <section class="panel" aria-label="Einstellungen">
+    <div class="ctl">
+      <div class="ctl-head"><b><label for="prof">1. Nutzungsprofil</label></b></div>
+      <input type="range" id="prof" min="0" max="5" step="1" value="0" aria-describedby="profDesc">
+      <div class="ticks" id="ticks"></div>
+      <div class="desc" id="profDesc" aria-live="polite">
+        <div class="t" id="profName"></div>
+        <div id="profText"></div>
+        <div class="w" id="profWh"></div>
+      </div>
+    </div>
+
+    <div class="ctl">
+      <div class="ctl-head"><b><label for="cnt">2. Anfragen</label></b><output id="cntOut" for="cnt"></output></div>
+      <input type="range" id="cnt" min="0" max="12" step="1" value="4">
+    </div>
+
+    <div class="ctl">
+      <div class="ctl-head"><b id="whoL">3. Für wen?</b></div>
+      <div class="seg" role="radiogroup" aria-labelledby="whoL" id="whoSeg"></div>
+    </div>
+
+    <div class="ctl">
+      <div class="ctl-head"><b id="perL">4. Zeitraum</b></div>
+      <div class="seg" role="radiogroup" aria-labelledby="perL">
+        <label><input type="radio" name="per" value="tag"><span>Tag</span></label>
+        <label><input type="radio" name="per" value="woche"><span>Woche</span></label>
+        <label><input type="radio" name="per" value="jahr" checked><span>Jahr</span></label>
+      </div>
+    </div>
+
+    <div class="ctl">
+      <div class="ctl-head"><b id="setL">Annahme KI-Verbrauch</b></div>
+      <div class="seg" role="radiogroup" aria-labelledby="setL">
+        <label><input type="radio" name="set" value="cons" checked><span>vorsichtig hoch</span></label>
+        <label><input type="radio" name="set" value="meas"><span>typisch (Messungen 2025)</span></label>
+      </div>
+    </div>
+
+    <div class="btns">
+      <button class="b" id="btnX" aria-expanded="false" aria-controls="expert">Expertenmodus</button>
+      <button class="b" id="btnB" aria-expanded="false" aria-controls="basis">Grundlagen</button>
+    </div>
+  </section>
+
+  <section class="panel" aria-label="Ergebnis">
+    <div class="sum" aria-live="polite">
+      <div class="big" id="total"></div>
+      <div class="txt" id="totalTxt"></div>
+    </div>
+    <div class="cards" id="cards"></div>
+    <p class="note" id="note"></p>
+  </section>
+</div>
+
+<section class="panel" id="expert" hidden aria-label="Expertenmodus">
+  <div class="xgrid">
+    <div>
+      <h2>KI: Strom pro Anfrage (Wh)</h2>
+      <div class="row head"><span>Profil</span><span>vorsichtig</span><span>typisch</span></div>
+      <div id="xAi"></div>
+    </div>
+    <div>
+      <h2>Vergleichsgrössen</h2>
+      <div id="xCmp"></div>
+    </div>
+    <div>
+      <h2>Gruppengrössen (Personen)</h2>
+      <div id="xGrp"></div>
+      <div class="btns" style="margin-top:8px"><button class="b" id="btnReset">Alle Werte zurücksetzen</button></div>
+      <p class="note">Änderungen gelten nur, solange die Seite offen ist.</p>
+    </div>
+  </div>
+</section>
+
+<section class="panel" id="basis" hidden aria-label="Grundlagen">
+  <b>Woher die Standardwerte stammen</b>
+  <ul>
+    <li><b>Kurze Textanfrage:</b> Google misst für Gemini (Mai 2025) im Median 0.24 Wh und 0.26 ml Wasser pro Textanfrage; Epoch AI schätzt für ChatGPT (GPT-4o) ca. 0.3 Wh. «Vorsichtig hoch» rechnet bewusst mit 1 Wh. <a href="https://arxiv.org/abs/2508.15734" target="_blank" rel="noopener">Google 2025</a>, <a href="https://epoch.ai/gradient-updates/how-much-energy-does-chatgpt-use" target="_blank" rel="noopener">Epoch AI 2025</a></li>
+    <li><b>Lange Eingaben, Reasoning, Agenten:</b> Keine verlässlichen Messungen der Anbieter. Die Werte sind Annahmen: lange Eingaben und mehrstufiges «Nachdenken» kosten ein Vielfaches einer kurzen Frage, Agenten nochmals mehr.</li>
+    <li><b>Bild und Video:</b> MIT Technology Review (2025) misst für ein Bild (Stable Diffusion 3 Medium) ca. 4400 J ≈ 1.2 Wh, für ein 5-Sekunden-Video (CogVideoX) ca. 3.4 MJ ≈ 950 Wh. Andere Fachleute halten den Videowert für hoch; er hängt stark vom Modell ab. <a href="https://www.technologyreview.com/2025/05/20/1116327/ai-energy-usage-climate-footprint-big-tech/" target="_blank" rel="noopener">MIT TR 2025</a></li>
+    <li><b>Handy, Schulzimmerlicht, Konzert, S-Bahn, Tontassen:</b> eigene Berechnungen (Handy 20 Wh, 8 Röhren à 36 W, Konzert für ca. 40 Personen 0.4 bis 0.6 kWh, 10 min S-Bahn ca. 0.8 kWh pro Person, Klassensatz 25 Tassen mit Schrüh- und Glasurbrand ca. 55 kWh).</li>
+    <li><b>E-Bike:</b> 10 Wh pro km (Mitte von 60 bis 150 Wh pro 10 km). Tests messen bei mittlerer Unterstützung eher 5 bis 8 Wh pro km inkl. Ladeverlust, sportlich oder bergig 12 Wh und mehr.</li>
+    <li><b>Flug:</b> ca. 3.6 l Kerosin pro 100 Personenkilometer (deutsche Flotte) ≈ 0.35 kWh pro km. Achtung: Brennstoffenergie, nicht Strom.</li>
+    <li><b>Wasser:</b> aus Googles Werten (0.26 ml pro 0.24 Wh) ≈ 1 ml pro Wh, nur Kühlung im Rechenzentrum.</li>
+  </ul>
+  <p class="note">Nicht enthalten: Training der Modelle, Herstellung der Geräte, Endgerät der Nutzenden.</p>
+</section>
+</div>
+
+<script>
+(function(){
+  const PROFILES = [
+    {k:'text',   tick:'Einfach', name:'Einfache Fragen', desc:'Kurze Frage, kurze Antwort: einen Begriff erklären, einen Satz übersetzen, eine Idee abfragen.'},
+    {k:'long',   tick:'Lang',    name:'Lange Texte und Dateien', desc:'Lange Eingaben: ein PDF hochladen, einen Aufsatz überarbeiten oder ein Dokument zusammenfassen lassen.'},
+    {k:'reason', tick:'Komplex', name:'Komplexe Fragen', desc:'«Nachdenkende» Modelle (Reasoning): Die KI rechnet viele Zwischenschritte, etwa bei Mathematik, Programmieren oder kniffligen Analysen.'},
+    {k:'agent',  tick:'Agent',   name:'Agenten und Recherche', desc:'Die KI arbeitet selbständig: sucht im Web, liest viele Seiten und erledigt eine Aufgabe in vielen Teilschritten (z.B. «Deep Research»).'},
+    {k:'image',  tick:'Bild',    name:'Bilder erzeugen', desc:'Jede Anfrage erzeugt ein Bild.'},
+    {k:'video',  tick:'Video',   name:'Videos erzeugen', desc:'Jede Anfrage erzeugt einen kurzen Videoclip (ca. 5 Sekunden).'}
+  ];
+  const PER = [1/7, 0.5, 1, 2, 3, 4, 5, 6, 8, 10, 12, 15, 20];
+  const DAYS = {tag:1, woche:7, jahr:365};
+  const PERTXT = {tag:'an einem Tag', woche:'in einer Woche', jahr:'in einem Jahr'};
+
+  const DEFAULTS = {
+    ai: {
+      cons: {text:1,   long:5,   reason:10, agent:30, image:5,   video:1000},
+      meas: {text:0.3, long:2.5, reason:3,  agent:15, image:1.2, video:950}
+    },
+    cmp: {phone:20, ebike:10, light:288, concert:500, train:80, flight:350, cup:2200, water:1},
+    groups: {me:1, klasse:24, kollegium:50, schule:550}
+  };
+  let S = JSON.parse(JSON.stringify(DEFAULTS));
+
+  const GROUPS = [
+    {k:'me', name:'Ich'}, {k:'klasse', name:'Klasse'},
+    {k:'kollegium', name:'Kollegium'}, {k:'schule', name:'ganze Schule'}
+  ];
+  const WHOTXT = {me:'für mich', klasse:'für eine Klasse', kollegium:'für das Kollegium', schule:'für die ganze Schule'};
+
+  const CMPDEF = [
+    {k:'phone',   ic:'📱', x:'Handy: Strom pro volle Ladung', u:'Wh',
+      f:(wh,v)=>[wh/v,'× Handy voll laden'], s:v=>'1 Ladung ≈ '+nf(v)+' Wh'},
+    {k:'ebike',   ic:'🚲', x:'E-Bike: Strom pro km', u:'Wh/km',
+      f:(wh,v)=>[wh/v,'km E-Bike fahren'], s:v=>nf(v)+' Wh pro km'},
+    {k:'light',   ic:'💡', x:'Schulzimmerlicht pro Stunde', u:'Wh/h',
+      f:(wh,v)=>{const h=wh/v; return h<2?[h*60,'Minuten Licht im Schulzimmer']:[h,'Stunden Licht im Schulzimmer'];}, s:v=>nf(v)+' Wh pro Stunde'},
+    {k:'concert', ic:'🎻', x:'Kleines Konzert (ca. 40 Pers.)', u:'Wh',
+      f:(wh,v)=>[wh/v,'kleine Konzerte (ca. 40 Pers.)'], s:v=>'1 Konzert ≈ '+nf(v)+' Wh'},
+    {k:'train',   ic:'🚆', x:'S-Bahn pro Minute und Person', u:'Wh/min',
+      f:(wh,v)=>{const m=wh/v; return m<120?[m,'Minuten S-Bahn pro Person']:[m/60,'Stunden S-Bahn pro Person'];}, s:v=>nf(v)+' Wh pro Minute'},
+    {k:'flight',  ic:'✈️', x:'Flug pro km und Person (Kerosin)', u:'Wh/km',
+      f:(wh,v)=>[wh/v,'km Flug pro Person'], s:v=>nf(v)+' Wh/km, Kerosin statt Strom'},
+    {k:'cup',     ic:'🏺', x:'Tontasse brennen (Schrüh- + Glasurbrand)', u:'Wh',
+      f:(wh,v)=>[wh/v,'Tontassen brennen'], s:v=>'25 Tassen ≈ '+nf(v*25/1000)+' kWh'},
+    {k:'water',   ic:'💧', x:'Kühlwasser pro Wh KI-Strom', u:'ml/Wh',
+      f:(wh,v)=>{const ml=wh*v; return ml<1000?[ml,'ml Kühlwasser']:[ml/1000,'Liter Kühlwasser'];}, s:v=>nf(v)+' ml pro Wh, geschätzt'}
+  ];
+
+  const $ = id => document.getElementById(id);
+  const q = sel => document.querySelector(sel);
+
+  function nf(v){
+    if(!isFinite(v)) return '?';
+    if(v === 0) return '0';
+    if(v < 0.01) return '< 0.01';
+    const d = v >= 100 ? 0 : v >= 1 ? 1 : 2;
+    return v.toLocaleString('de-CH', {maximumFractionDigits:d});
+  }
+  function fe(wh){
+    if(wh < 1000) return nf(wh) + ' Wh';
+    if(wh < 1e6) return nf(wh/1000) + ' kWh';
+    return nf(wh/1e6) + ' MWh';
+  }
+  function perLabel(n){
+    if(n < 0.2) return '1 pro Woche';
+    if(n === 0.5) return '1 alle 2 Tage';
+    return nf(n) + ' pro Tag';
+  }
+
+  // Ticks
+  const ticks = $('ticks');
+  PROFILES.forEach((p,i)=>{
+    const b = document.createElement('button');
+    b.type = 'button'; b.textContent = p.tick; b.tabIndex = -1;
+    b.addEventListener('click', ()=>{ $('prof').value = i; update(); });
+    ticks.appendChild(b);
+  });
+
+  // Für wen
+  function buildWho(){
+    const cur = q('input[name=who]:checked');
+    const val = cur ? cur.value : 'me';
+    const seg = $('whoSeg'); seg.innerHTML = '';
+    GROUPS.forEach(g=>{
+      const l = document.createElement('label');
+      const extra = g.k === 'me' ? '' : ' (' + S.groups[g.k] + ')';
+      l.innerHTML = '<input type="radio" name="who" value="'+g.k+'"'+(g.k===val?' checked':'')+'><span>'+g.name+extra+'</span>';
+      seg.appendChild(l);
+    });
+    seg.querySelectorAll('input').forEach(i=>i.addEventListener('change', update));
+  }
+
+  // Karten
+  const cards = $('cards');
+  CMPDEF.forEach(c=>{
+    const d = document.createElement('div');
+    d.className = 'card';
+    d.innerHTML = '<div class="ic" aria-hidden="true">'+c.ic+'</div><div class="n" id="n_'+c.k+'"></div><div class="l" id="l_'+c.k+'"></div><div class="s" id="s_'+c.k+'"></div>';
+    cards.appendChild(d);
+  });
+
+  function update(){
+    const pi = +$('prof').value;
+    const p = PROFILES[pi];
+    const n = PER[+$('cnt').value];
+    const who = q('input[name=who]:checked').value;
+    const per = q('input[name=per]:checked').value;
+    const set = q('input[name=set]:checked').value;
+    const whReq = S.ai[set][p.k];
+
+    ticks.querySelectorAll('button').forEach((b,i)=>b.classList.toggle('on', i===pi));
+    $('prof').setAttribute('aria-valuetext', p.name);
+    $('profName').textContent = p.name;
+    $('profText').textContent = p.desc;
+    $('profWh').textContent = 'Annahme: ' + fe(whReq) + ' pro Anfrage';
+    $('cntOut').textContent = perLabel(n);
+    $('cnt').setAttribute('aria-valuetext', perLabel(n));
+
+    const reqs = n * DAYS[per] * S.groups[who];
+    const wh = reqs * whReq;
+    $('total').textContent = fe(wh);
+    $('totalTxt').textContent = PERTXT[per] + ' ' + WHOTXT[who] + ' · ' + nf(reqs) + ' Anfragen à ' + fe(whReq);
+
+    CMPDEF.forEach(c=>{
+      const v = S.cmp[c.k];
+      const r = v > 0 ? c.f(wh, v) : [NaN, ''];
+      $('n_'+c.k).textContent = nf(r[0]);
+      $('l_'+c.k).textContent = r[1];
+      $('s_'+c.k).textContent = c.s(v);
+    });
+
+    $('note').textContent = set === 'cons'
+      ? 'Vorsichtig gerechnet: Der KI-Verbrauch ist eher überschätzt. Typische Messwerte für kurze Fragen liegen bei 0.2 bis 0.6 Wh.'
+      : 'Typische Werte nach Messungen und Schätzungen 2025. Für Reasoning und Agenten gibt es keine verlässlichen Messungen.';
+  }
+
+  // Expertenmodus
+  function numInput(val, onset, label){
+    const i = document.createElement('input');
+    i.type = 'number'; i.min = '0'; i.step = 'any'; i.value = val;
+    i.setAttribute('aria-label', label);
+    i.addEventListener('input', ()=>{
+      const v = parseFloat(i.value);
+      if(isFinite(v) && v >= 0){ onset(v); update(); }
+    });
+    return i;
+  }
+  function buildExpert(){
+    const xa = $('xAi'); xa.innerHTML = '';
+    PROFILES.forEach(p=>{
+      const r = document.createElement('div'); r.className = 'row';
+      const s = document.createElement('span'); s.textContent = p.name;
+      r.appendChild(s);
+      r.appendChild(numInput(S.ai.cons[p.k], v=>S.ai.cons[p.k]=v, p.name+', vorsichtig, Wh'));
+      r.appendChild(numInput(S.ai.meas[p.k], v=>S.ai.meas[p.k]=v, p.name+', typisch, Wh'));
+      xa.appendChild(r);
+    });
+    const xc = $('xCmp'); xc.innerHTML = '';
+    CMPDEF.forEach(c=>{
+      const r = document.createElement('div'); r.className = 'row one';
+      const s = document.createElement('span'); s.innerHTML = c.x + ' <span class="u">(' + c.u + ')</span>';
+      r.appendChild(s);
+      r.appendChild(numInput(S.cmp[c.k], v=>S.cmp[c.k]=v, c.x+' in '+c.u));
+      xc.appendChild(r);
+    });
+    const xg = $('xGrp'); xg.innerHTML = '';
+    GROUPS.filter(g=>g.k!=='me').forEach(g=>{
+      const r = document.createElement('div'); r.className = 'row one';
+      const s = document.createElement('span'); s.textContent = g.name;
+      r.appendChild(s);
+      r.appendChild(numInput(S.groups[g.k], v=>{ S.groups[g.k]=v; buildWho(); }, g.name+', Personen'));
+      xg.appendChild(r);
+    });
+  }
+
+  function toggle(btn, panel){
+    btn.addEventListener('click', ()=>{
+      const open = btn.getAttribute('aria-expanded') !== 'true';
+      btn.setAttribute('aria-expanded', open);
+      $(panel).hidden = !open;
+      if(open) $(panel).scrollIntoView({behavior:'smooth', block:'nearest'});
+    });
+  }
+  toggle($('btnX'), 'expert');
+  toggle($('btnB'), 'basis');
+
+  $('btnReset').addEventListener('click', ()=>{
+    S = JSON.parse(JSON.stringify(DEFAULTS));
+    buildWho(); buildExpert(); update();
+  });
+
+  $('prof').addEventListener('input', update);
+  $('cnt').addEventListener('input', update);
+  document.querySelectorAll('input[name=per],input[name=set]').forEach(i=>i.addEventListener('change', update));
+
+  buildWho();
+  buildExpert();
+  update();
+})();
+</script>
+</body>
+</html>
