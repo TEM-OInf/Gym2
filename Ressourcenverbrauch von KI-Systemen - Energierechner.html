@@ -144,7 +144,9 @@ input[type=number]{width:100%;font:inherit;font-size:12.5px;padding:2px 5px;bord
     <li><b>Kurze Textanfrage:</b> Google misst für Gemini (Mai 2025) im Median 0.24 Wh und 0.26 ml Wasser pro Textanfrage; Epoch AI schätzt für ChatGPT (GPT-4o) ca. 0.3 Wh. «Vorsichtig hoch» rechnet bewusst mit 1 Wh. <a href="https://arxiv.org/abs/2508.15734" target="_blank" rel="noopener">Google 2025</a>, <a href="https://epoch.ai/gradient-updates/how-much-energy-does-chatgpt-use" target="_blank" rel="noopener">Epoch AI 2025</a></li>
     <li><b>Lange Eingaben, Reasoning, Agenten:</b> Keine verlässlichen Messungen der Anbieter. Die Werte sind Annahmen: lange Eingaben und mehrstufiges «Nachdenken» kosten ein Vielfaches einer kurzen Frage, Agenten nochmals mehr.</li>
     <li><b>Bild und Video:</b> MIT Technology Review (2025) misst für ein Bild (Stable Diffusion 3 Medium) ca. 4400 J ≈ 1.2 Wh, für ein 5-Sekunden-Video (CogVideoX) ca. 3.4 MJ ≈ 950 Wh. Andere Fachleute halten den Videowert für hoch; er hängt stark vom Modell ab. <a href="https://www.technologyreview.com/2025/05/20/1116327/ai-energy-usage-climate-footprint-big-tech/" target="_blank" rel="noopener">MIT TR 2025</a></li>
-    <li><b>Handy, Schulzimmerlicht, Konzert, S-Bahn, Tontassen:</b> eigene Berechnungen (Handy 20 Wh, 8 Röhren à 36 W, Konzert für ca. 40 Personen 0.4 bis 0.6 kWh, 10 min S-Bahn ca. 0.8 kWh pro Person, Klassensatz 25 Tassen mit Schrüh- und Glasurbrand ca. 55 kWh).</li>
+    <li><b>Handy, Schulzimmerlicht, Tontasse:</b> eigene Berechnungen (Handy 20 Wh, 8 Röhren à 36 W, 1 Tasse mit Schrüh- und Glasurbrand ca. 2.2 kWh, gerechnet aus einem Klassensatz von 25 Tassen mit ca. 55 kWh).</li>
+    <li><b>Gamen am PC:</b> ca. 350 Wh pro Stunde für einen mittleren Gaming-PC beim Spielen (übliche Werte 250 bis 500 Wh). Spielkonsolen brauchen ca. 200 Wh pro Stunde. <a href="https://www.verivox.de/strom/ratgeber/gaming-pc-wie-hoch-ist-der-stromverbrauch-1120595/" target="_blank" rel="noopener">Verivox</a></li>
+    <li><b>S-Bahn:</b> grobe Schätzung ca. 80 Wh pro Personenkilometer: SBB-Bahnstrom rund 2.1 TWh pro Jahr, geteilt durch die Personenkilometer, Güterverkehr grob abgezogen. Je nach Auslastung deutlich mehr oder weniger.</li>
     <li><b>E-Bike:</b> 10 Wh pro km (Mitte von 60 bis 150 Wh pro 10 km). Tests messen bei mittlerer Unterstützung eher 5 bis 8 Wh pro km inkl. Ladeverlust, sportlich oder bergig 12 Wh und mehr.</li>
     <li><b>Flug:</b> ca. 3.6 l Kerosin pro 100 Personenkilometer (deutsche Flotte) ≈ 0.35 kWh pro km. Achtung: Brennstoffenergie, nicht Strom.</li>
     <li><b>Wasser:</b> aus Googles Werten (0.26 ml pro 0.24 Wh) ≈ 1 ml pro Wh, nur Kühlung im Rechenzentrum.</li>
@@ -170,7 +172,7 @@ input[type=number]{width:100%;font:inherit;font-size:12.5px;padding:2px 5px;bord
       cons: {text:1,   long:5,   reason:10, agent:30, image:5,   video:1000},
       meas: {text:0.3, long:2.5, reason:3,  agent:15, image:1.2, video:950}
     },
-    cmp: {phone:20, ebike:10, light:288, concert:500, train:80, flight:350, cup:2200, water:1}
+    cmp: {phone:20, ebike:10, light:288, game:350, train:80, flight:350, cup:2200, water:1}
   };
   let S = JSON.parse(JSON.stringify(DEFAULTS));
 
@@ -182,14 +184,14 @@ input[type=number]{width:100%;font:inherit;font-size:12.5px;padding:2px 5px;bord
       f:(wh,v)=>[wh/v,'km E-Bike fahren'], s:v=>nf(v)+' Wh pro km'},
     {k:'light',   ic:'💡', x:'Schulzimmerlicht pro Stunde', u:'Wh/h',
       f:(wh,v)=>{const h=wh/v; return h<2?[h*60,'Minuten Licht im Schulzimmer']:[h,'Stunden Licht im Schulzimmer'];}, s:v=>nf(v)+' Wh pro Stunde'},
-    {k:'concert', ic:'🎻', x:'Kleines Konzert (ca. 40 Pers.)', u:'Wh',
-      f:(wh,v)=>[wh/v,'kleine Konzerte (ca. 40 Pers.)'], s:v=>'1 Konzert ≈ '+nf(v)+' Wh'},
-    {k:'train',   ic:'🚆', x:'S-Bahn pro Minute und Person', u:'Wh/min',
-      f:(wh,v)=>{const m=wh/v; return m<120?[m,'Minuten S-Bahn pro Person']:[m/60,'Stunden S-Bahn pro Person'];}, s:v=>nf(v)+' Wh pro Minute'},
+    {k:'game',    ic:'🎮', x:'Gamen am PC pro Stunde', u:'Wh/h',
+      f:(wh,v)=>{const h=wh/v; return h<2?[h*60,'Minuten am PC gamen']:[h,'Stunden am PC gamen'];}, s:v=>nf(v)+' Wh pro Stunde'},
+    {k:'train',   ic:'🚆', x:'S-Bahn pro km und Person', u:'Wh/km',
+      f:(wh,v)=>[wh/v,'km S-Bahn pro Person'], s:v=>nf(v)+' Wh pro km'},
     {k:'flight',  ic:'✈️', x:'Flug pro km und Person (Kerosin)', u:'Wh/km',
       f:(wh,v)=>[wh/v,'km Flug pro Person'], s:v=>nf(v)+' Wh/km, Kerosin statt Strom'},
     {k:'cup',     ic:'🏺', x:'Tontasse brennen (Schrüh- + Glasurbrand)', u:'Wh',
-      f:(wh,v)=>[wh/v,'Tontassen brennen'], s:v=>'25 Tassen ≈ '+nf(v*25/1000)+' kWh'},
+      f:(wh,v)=>[wh/v,'Tontassen brennen'], s:v=>'1 Tasse ≈ '+nf(v/1000)+' kWh'},
     {k:'water',   ic:'💧', x:'Kühlwasser pro Wh KI-Strom', u:'ml/Wh',
       f:(wh,v)=>{const ml=wh*v; return ml<1000?[ml,'ml Kühlwasser']:[ml/1000,'Liter Kühlwasser'];}, s:v=>nf(v)+' ml pro Wh, geschätzt'}
   ];
