@@ -91,7 +91,7 @@ input[type=number]{width:100%;font:inherit;font-size:12.5px;padding:2px 5px;bord
     </div>
 
     <div class="ctl">
-      <div class="ctl-head"><b><label for="cnt">2. Anfragen pro Tag</label></b><output id="cntOut" for="cnt"></output></div>
+      <div class="ctl-head"><b><label for="cnt">2. Wie oft nutzen Sie KI?</label></b><output id="cntOut" for="cnt"></output></div>
       <input type="range" id="cnt" min="0" max="12" step="1" value="4">
     </div>
 
@@ -104,7 +104,7 @@ input[type=number]{width:100%;font:inherit;font-size:12.5px;padding:2px 5px;bord
     </div>
 
     <div class="btns">
-      <button class="b" id="btnX" aria-expanded="false" aria-controls="expert">Expertenmodus</button>
+      <button class="b" id="btnX" aria-expanded="false" aria-controls="expert">Expert*innenmodus</button>
       <button class="b" id="btnB" aria-expanded="false" aria-controls="basis">Grundlagen</button>
     </div>
   </section>
@@ -119,7 +119,7 @@ input[type=number]{width:100%;font:inherit;font-size:12.5px;padding:2px 5px;bord
   </section>
 </div>
 
-<section class="panel" id="expert" hidden aria-label="Expertenmodus">
+<section class="panel" id="expert" hidden aria-label="Expert*innenmodus">
   <div class="xgrid">
     <div>
       <h2>KI: Strom pro Anfrage (Wh)</h2>
@@ -212,9 +212,9 @@ input[type=number]{width:100%;font:inherit;font-size:12.5px;padding:2px 5px;bord
     return nf(wh/1e6) + ' MWh';
   }
   function perLabel(n){
-    if(n < 0.2) return '1 pro Woche';
-    if(n === 0.5) return '1 alle 2 Tage';
-    return nf(n) + ' pro Tag';
+    if(n < 0.2) return '1-mal pro Woche';
+    if(n === 0.5) return '1-mal alle 2 Tage';
+    return nf(n) + '-mal pro Tag';
   }
 
   // Ticks
@@ -253,7 +253,7 @@ input[type=number]{width:100%;font:inherit;font-size:12.5px;padding:2px 5px;bord
     const reqs = n;
     const wh = reqs * whReq;
     $('total').textContent = fe(wh);
-    $('totalTxt').textContent = 'pro Tag für eine Person · ' + (n < 0.2 ? '1 Anfrage pro Woche (Tagesschnitt)' : n === 0.5 ? '1 Anfrage alle 2 Tage (Tagesschnitt)' : nf(reqs) + (reqs === 1 ? ' Anfrage' : ' Anfragen')) + ' à ' + fe(whReq);
+    $('totalTxt').textContent = n < 1 ? 'pro Tag im Schnitt' : 'pro Tag';
 
     CMPDEF.forEach(c=>{
       const v = S.cmp[c.k];
@@ -263,12 +263,12 @@ input[type=number]{width:100%;font:inherit;font-size:12.5px;padding:2px 5px;bord
       $('s_'+c.k).textContent = c.s(v);
     });
 
-    $('note').textContent = set === 'cons'
-      ? 'Vorsichtig gerechnet: Der KI-Verbrauch ist eher überschätzt. Typische Messwerte für kurze Fragen liegen bei 0.2 bis 0.6 Wh.'
+    $('note').textContent = set === 'cons' ? ''
       : 'Typische Werte nach Messungen und Schätzungen 2025. Für Reasoning und Agenten gibt es keine verlässlichen Messungen.';
+    $('note').hidden = set === 'cons';
   }
 
-  // Expertenmodus
+  // Expert*innenmodus
   function numInput(val, onset, label){
     const i = document.createElement('input');
     i.type = 'number'; i.min = '0'; i.step = 'any'; i.value = val;
