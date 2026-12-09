@@ -180,20 +180,20 @@ input[type=number]{width:100%;font:inherit;font-size:12.5px;padding:2px 5px;bord
   const CMPDEF = [
     {k:'phone',   ic:'📱', x:'Handy: Strom pro volle Ladung', u:'Wh',
       f:(wh,v)=>[wh/v,'× Handy voll laden'], s:v=>'1 Ladung ≈ '+nf(v)+' Wh'},
+    {k:'cup',     ic:'🏺', x:'Tontasse brennen (Schrüh- + Glasurbrand)', u:'Wh',
+      f:(wh,v)=>[wh/v,'Tontassen brennen'], s:v=>'1 Tasse ≈ '+nf(v/1000)+' kWh'},
+    {k:'water',   ic:'💧', x:'Kühlwasser pro Wh KI-Strom', u:'ml/Wh',
+      f:(wh,v)=>{const ml=wh*v; return ml<1000?[ml,'ml Kühlwasser']:[ml/1000,'Liter Kühlwasser'];}, s:v=>nf(v)+' ml pro Wh, geschätzt'},
     {k:'ebike',   ic:'🚲', x:'E-Bike: Strom pro km', u:'Wh/km',
       f:(wh,v)=>[wh/v,'km E-Bike fahren'], s:v=>nf(v)+' Wh pro km'},
-    {k:'light',   ic:'💡', x:'Schulzimmerlicht pro Stunde', u:'Wh/h',
-      f:(wh,v)=>{const h=wh/v; return h<2?[h*60,'Minuten Licht im Schulzimmer']:[h,'Stunden Licht im Schulzimmer'];}, s:v=>nf(v)+' Wh pro Stunde'},
-    {k:'game',    ic:'🎮', x:'Gamen am PC pro Stunde', u:'Wh/h',
-      f:(wh,v)=>{const h=wh/v; return h<2?[h*60,'Minuten am PC gamen']:[h,'Stunden am PC gamen'];}, s:v=>nf(v)+' Wh pro Stunde'},
     {k:'train',   ic:'🚆', x:'S-Bahn pro km und Person', u:'Wh/km',
       f:(wh,v)=>[wh/v,'km S-Bahn pro Person'], s:v=>nf(v)+' Wh pro km'},
     {k:'flight',  ic:'✈️', x:'Flug pro km und Person (Kerosin)', u:'Wh/km',
       f:(wh,v)=>[wh/v,'km Flug pro Person'], s:v=>nf(v)+' Wh/km, Kerosin statt Strom'},
-    {k:'cup',     ic:'🏺', x:'Tontasse brennen (Schrüh- + Glasurbrand)', u:'Wh',
-      f:(wh,v)=>[wh/v,'Tontassen brennen'], s:v=>'1 Tasse ≈ '+nf(v/1000)+' kWh'},
-    {k:'water',   ic:'💧', x:'Kühlwasser pro Wh KI-Strom', u:'ml/Wh',
-      f:(wh,v)=>{const ml=wh*v; return ml<1000?[ml,'ml Kühlwasser']:[ml/1000,'Liter Kühlwasser'];}, s:v=>nf(v)+' ml pro Wh, geschätzt'}
+    {k:'light',   ic:'💡', x:'Schulzimmerlicht pro Stunde', u:'Wh/h',
+      f:(wh,v)=>{const h=wh/v; return h<2?[h*60,'Minuten Licht im Schulzimmer']:[h,'Stunden Licht im Schulzimmer'];}, s:v=>nf(v)+' Wh pro Stunde'},
+    {k:'game',    ic:'🎮', x:'Gamen am PC pro Stunde', u:'Wh/h',
+      f:(wh,v)=>{const h=wh/v; return h<2?[h*60,'Minuten am PC gamen']:[h,'Stunden am PC gamen'];}, s:v=>nf(v)+' Wh pro Stunde'}
   ];
 
   const $ = id => document.getElementById(id);
